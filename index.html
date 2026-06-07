@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New Clients — Marketing Campaign</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #111110;
+    --white: #FAFAF8;
+    --cream: #F4F1EA;
+    --accent: #C8102E;
+    --accent2: #1D1D1B;
+    --purple: #534AB7;
+    --teal: #1D9E75;
+    --coral: #D85A30;
+    --gray: #888780;
+    --pink: #D4537E;
+    --card-bg: #ffffff;
+    --border: rgba(0,0,0,0.09);
+  }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--black);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .hero {
+    background: var(--black);
+    padding: 3rem 2.5rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: 'BARBER';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18rem;
+    color: rgba(255,255,255,0.03);
+    right: -2rem;
+    top: -3rem;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    color: var(--white);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.04em;
+  }
+
+  .main { padding: 2rem 2.5rem 3rem; max-width: 900px; margin: 0 auto; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--channel-color, #ccc);
+    border-radius: 10px 10px 0 0;
+  }
+
+  .stat-card.instagram { --channel-color: #534AB7; }
+  .stat-card.facebook  { --channel-color: #1D9E75; }
+  .stat-card.tiktok    { --channel-color: #D85A30; }
+  .stat-card.signboard { --channel-color: #888780; }
+  .stat-card.total     { --channel-color: #C8102E; background: var(--black); }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 6px;
+  }
+  .stat-card.total .stat-label { color: rgba(255,255,255,0.4); }
+
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--black);
+    letter-spacing: 0.02em;
+  }
+  .stat-card.total .stat-number { color: var(--white); }
+
+  .stat-sub {
+    font-size: 11px;
+    color: #bbb;
+    margin-top: 3px;
+  }
+  .stat-card.total .stat-sub { color: rgba(255,255,255,0.3); }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    color: var(--black);
+    margin-bottom: 0.4rem;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 1.2rem;
+  }
+
+  .chart-card {
+    background: var(--card-bg);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .toggle-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  .toggle-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--black);
+    background: transparent;
+    color: var(--black);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .toggle-btn.active {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 1.2rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #555;
+    font-weight: 500;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 2rem 1.25rem 2rem; }
+    .main { padding: 1.5rem 1.25rem 2.5rem; }
+    .two-col { grid-template-columns: 1fr; }
+    .hero::before { font-size: 8rem; }
+  }
+
+  .footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 12px;
+    color: #aaa;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Marketing Report</div>
+  <h1>New <span>Clients</span><br>Campaign<br>Results</h1>
+  <p class="hero-sub">MAY – JUNE 2026 &nbsp;·&nbsp; 6 WEEKS</p>
+</div>
+
+<div class="main">
+
+  <div class="stat-grid">
+    <div class="stat-card total">
+      <div class="stat-label">Total clients</div>
+      <div class="stat-number">65</div>
+      <div class="stat-sub">All channels · 6 weeks</div>
+    </div>
+    <div class="stat-card instagram">
+      <div class="stat-label">Instagram</div>
+      <div class="stat-number">24</div>
+      <div class="stat-sub">37% of total</div>
+    </div>
+    <div class="stat-card facebook">
+      <div class="stat-label">Facebook</div>
+      <div class="stat-number">16</div>
+      <div class="stat-sub">25% of total</div>
+    </div>
+    <div class="stat-card tiktok">
+      <div class="stat-label">TikTok</div>
+      <div class="stat-number">13</div>
+      <div class="stat-sub">20% of total</div>
+    </div>
+    <div class="stat-card signboard">
+      <div class="stat-label">Sign board</div>
+      <div class="stat-number">12</div>
+      <div class="stat-sub">18% of total</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="section-title">Weekly breakdown</div>
+    <div class="section-sub">New clients per channel each week</div>
+
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="btn-bar" onclick="setChart('bar')">Bar</button>
+      <button class="toggle-btn" id="btn-line" onclick="setChart('line')">Line</button>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#534AB7"></div>Instagram</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Facebook</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div>TikTok</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#888780"></div>Sign board</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#C8102E"></div>Total</div>
+    </div>
+
+    <div style="position:relative;width:100%;height:340px;">
+      <canvas id="mainChart" role="img" aria-label="Weekly new clients by marketing channel May to June 2026"></canvas>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="section-title">Channel share</div>
+      <div class="section-sub">Proportion of total clients</div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="pieChart" role="img" aria-label="Donut chart of client share by channel"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="section-title">Best week</div>
+      <div class="section-sub">5 June 2026 — 18 new clients</div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="bestChart" role="img" aria-label="Bar chart of best week breakdown by channel"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">Generated for your barbershop · Campaign May–June 2026</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+const weekLabels = ['8 May','15 May','22 May','29 May','5 Jun','12 Jun'];
+const seriesData = [
+  { label:'Instagram',  data:[3,4,4,5,7,1], bg:'#534AB7', border:'#534AB7' },
+  { label:'Facebook',   data:[1,1,3,4,5,2], bg:'#1D9E75', border:'#1D9E75' },
+  { label:'TikTok',     data:[1,1,2,4,5,0], bg:'#D85A30', border:'#D85A30' },
+  { label:'Sign board', data:[2,3,1,2,1,3], bg:'#888780', border:'#888780' },
+];
+const totalData = [7,9,10,15,18,6];
+const gridColor = 'rgba(0,0,0,0.06)';
+const tickColor = '#aaa';
+
+let mainChart;
+
+function buildDatasets(type) {
+  const base = seriesData.map(d => ({
+    label: d.label, data: d.data, type,
+    backgroundColor: type==='bar' ? d.bg : 'transparent',
+    borderColor: d.border, borderWidth: type==='line' ? 2 : 0,
+    tension: 0.35, pointRadius: type==='line' ? 4 : 0,
+    pointBackgroundColor: d.border, fill: false,
+    datalabels: {
+      display: true,
+      color: type==='bar' ? '#fff' : d.border,
+      font: { size: 10, weight: '600' },
+      anchor: type==='bar' ? 'center' : 'top',
+      align: type==='bar' ? 'center' : 'top',
+      offset: type==='line' ? 6 : 0,
+      formatter: v => v===0 ? '' : v,
+    }
+  }));
+  base.push({
+    label:'Total', data: totalData, type:'line',
+    backgroundColor:'rgba(200,16,46,0.08)', borderColor:'#C8102E',
+    borderWidth:2, tension:0.35, pointRadius:5,
+    pointBackgroundColor:'#C8102E', fill: type==='bar',
+    datalabels:{
+      display:true, color:'#C8102E',
+      font:{size:11,weight:'600'},
+      anchor:'top', align:'top', offset:8,
+      formatter: v => v,
+    }
+  });
+  return base;
+}
+
+function setChart(type) {
+  document.getElementById('btn-bar').classList.toggle('active', type==='bar');
+  document.getElementById('btn-line').classList.toggle('active', type==='line');
+  if(mainChart) mainChart.destroy();
+  mainChart = new Chart(document.getElementById('mainChart'), {
+    type: type==='bar' ? 'bar' : 'line',
+    data: { labels: weekLabels, datasets: buildDatasets(type) },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      layout:{ padding:{ top:28 } },
+      plugins:{ legend:{display:false}, datalabels:{},
+        tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}` }}
+      },
+      scales:{
+        x:{ grid:{color:gridColor}, ticks:{color:tickColor,font:{size:11}} },
+        y:{ grid:{color:gridColor}, ticks:{color:tickColor,font:{size:11},stepSize:2}, min:0, max:22 }
+      }
+    }
+  });
+}
+setChart('bar');
+
+new Chart(document.getElementById('pieChart'),{
+  type:'doughnut',
+  data:{
+    labels:['Instagram','Facebook','TikTok','Sign board'],
+    datasets:[{ data:[24,16,13,12],
+      backgroundColor:['#534AB7','#1D9E75','#D85A30','#888780'],
+      borderWidth:3, borderColor:'#fff', hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'62%',
+    plugins:{
+      legend:{display:false},
+      datalabels:{
+        display:true, color:'#fff', font:{size:11,weight:'600'},
+        formatter:(v,ctx) => {
+          const pct = Math.round(v/65*100);
+          return pct+'%';
+        }
+      },
+      tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.parsed} clients` }}
+    }
+  }
+});
+
+new Chart(document.getElementById('bestChart'),{
+  type:'bar',
+  data:{
+    labels:['Instagram','Facebook','TikTok','Sign board'],
+    datasets:[{
+      data:[7,5,5,1],
+      backgroundColor:['#534AB7','#1D9E75','#D85A30','#888780'],
+      borderRadius:4, borderWidth:0,
+      datalabels:{ display:true, color:'#fff', font:{size:12,weight:'600'}, anchor:'center', align:'center' }
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, datalabels:{} },
+    scales:{
+      x:{ grid:{display:false}, ticks:{color:tickColor,font:{size:11}} },
+      y:{ grid:{color:gridColor}, ticks:{color:tickColor,font:{size:11}}, min:0, max:9 }
+    }
+  }
+});
+</script>
+</body>
+</html>
